@@ -6,348 +6,273 @@ from agent import run_agent, agent
 # ─────────────────────────────────────────────
 
 st.set_page_config(
-    page_title="Autonomous Research Agent",
-    page_icon="[R]",
-    layout="wide",
+    page_title="Research Agent",
+    page_icon="■",
+    layout="centered",
     initial_sidebar_state="collapsed",
 )
 
 # ─────────────────────────────────────────────
-# Design tokens — light theme
-# PRIMARY      #cc785c
-# SUBTLE       #fdf1f1
-# BG           #faf8f6
-# SURFACE      #ffffff
-# BORDER       #ddd6cf
-# TEXT         #1a1410
-# MUTED        #7a6a60
-# DIM          #b5a89e
+# Design tokens — "declassified report" theme
+# The agent uncovers things and checks its own work,
+# so the UI is built like a document being processed:
+# each step is a black redaction bar that lifts to
+# reveal text once it's done. Red is used for exactly
+# one meaning — "cleared" / "verified" — nowhere else.
+#
+# PAPER     #f7f5ef   page background (aged paper)
+# INK       #1a1a16   primary text, borders
+# MUTED     #9b9890   secondary / idle text
+# RULE      #ddd9cc   hairlines
+# REDACT    #15140f   the censor bar itself
+# CLEARED   #b3241c   accent — used only for "cleared"/"verified" marks
 # ─────────────────────────────────────────────
 
 st.markdown("""
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap');
 
-  /* ── Global reset ── */
-  *, *::before, *::after {
-    border-radius: 0 !important;
-    box-shadow: none !important;
-  }
+  *, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; }
 
-  /* ── Base typography & background ── */
   html, body, [class*="css"],
   .stApp, .main, .block-container {
-    font-family: 'Space Grotesk', system-ui, sans-serif !important;
-    color: #1a1410 !important;
-    background-color: #faf8f6 !important;
+    font-family: 'Courier Prime', monospace !important;
+    color: #1a1a16 !important;
+    background-color: #f7f5ef !important;
   }
+  .stApp { background: #f7f5ef !important; }
+  .block-container { max-width: 660px !important; padding-top: 3rem !important; }
 
-  .stApp {
-    background: #faf8f6 !important;
-  }
-
-  /* ── Force ALL text in markdown/write elements to be dark ── */
   .stMarkdown, .stMarkdown p, .stMarkdown li,
-  .stMarkdown h1, .stMarkdown h2, .stMarkdown h3,
-  .stMarkdown h4, .stMarkdown h5, .stMarkdown h6,
-  .stMarkdown strong, .stMarkdown em, .stMarkdown span,
-  [data-testid="stMarkdownContainer"],
-  [data-testid="stMarkdownContainer"] p,
-  [data-testid="stMarkdownContainer"] li,
-  [data-testid="stMarkdownContainer"] h1,
-  [data-testid="stMarkdownContainer"] h2,
-  [data-testid="stMarkdownContainer"] h3,
-  [data-testid="stMarkdownContainer"] strong {
-    color: #1a1410 !important;
+  .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown strong,
+  [data-testid="stMarkdownContainer"] {
+    color: #1a1a16 !important;
     background: transparent !important;
   }
 
   /* ── Header ── */
-  .site-header {
-    border-bottom: 1px solid #ddd6cf;
-    padding: 2rem 0 1.2rem;
-    margin-bottom: 1.6rem;
-  }
-  .site-wordmark {
-    font-size: 0.72rem;
-    font-weight: 600;
+  .request-stamp {
+    display: inline-block;
+    border: 2px solid #1a1a16;
+    color: #1a1a16;
+    padding: 4px 11px;
+    font-weight: 700;
+    font-size: 0.66rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #cc785c;
-    display: block;
-    margin-bottom: 0.35rem;
+    transform: rotate(-2deg);
+    margin-bottom: 1.5rem;
   }
-  .site-title {
-    font-size: 2.2rem;
-    font-weight: 700;
-    color: #1a1410;
-    line-height: 1.1;
-    margin: 0 0 1.1rem;
+  .headline {
+    font-family: 'Special Elite', monospace;
+    font-size: 1.55rem;
+    line-height: 1.45;
+    margin: 0 0 0.8rem;
   }
+  .subline {
+    font-size: 0.86rem;
+    color: #6f6c61;
+    line-height: 1.65;
+    margin: 0 0 2.5rem;
+  }
+  .subline b { color: #1a1a16; font-weight: 700; }
 
-  /* ── Pipeline strip ── */
-  .pipeline-strip {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    margin: 0;
-    border: 1px solid #ddd6cf;
-    width: fit-content;
-  }
-  .pipe-step {
-    padding: 5px 16px;
-    font-size: 0.73rem;
-    font-weight: 600;
+  .field-label {
+    font-size: 0.7rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #7a6a60;
-    border-right: 1px solid #ddd6cf;
-  }
-  .pipe-step:last-child { border-right: none; }
-
-  /* ── Section label ── */
-  .section-label {
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: #cc785c;
-    display: block;
+    color: #9b9890;
     margin-bottom: 0.5rem;
+    display: block;
   }
 
-  /* ── Button column alignment ── */
-  [data-testid="column"]:last-child .stButton {
-    margin-top: 0 !important;
-  }
-  [data-testid="column"]:last-child .stButton > button {
-    height: 42px !important;
-    margin-top: 0 !important;
-  }
-
-  /* ── Text input ── */
+  /* ── Input: typewriter line ── */
   .stTextInput > div > div > input {
-    background: #fdf1f1 !important;
-    border: 1px solid #ddd6cf !important;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1.5px solid #1a1a16 !important;
     border-radius: 0 !important;
-    color: #1a1410 !important;
-    font-family: 'JetBrains Mono', monospace !important;
-    font-size: 0.92rem !important;
-    padding: 0.7rem 0.9rem !important;
+    color: #1a1a16 !important;
+    font-family: 'Courier Prime', monospace !important;
+    font-size: 0.94rem !important;
+    padding: 0.55rem 0.1rem !important;
   }
   .stTextInput > div > div > input:focus {
-    border-color: #cc785c !important;
+    border-bottom: 1.5px solid #1a1a16 !important;
     box-shadow: none !important;
     outline: none !important;
   }
-  .stTextInput > div > div > input::placeholder {
-    color: #b5a89e !important;
-  }
-  .stTextInput > label {
-    color: #7a6a60 !important;
-    font-size: 0.78rem !important;
-    font-weight: 500 !important;
-    letter-spacing: 0.06em !important;
-    text-transform: uppercase !important;
-  }
+  .stTextInput > div > div > input::placeholder { color: #c2bfb2 !important; font-style: italic; }
   .stTextInput > div { border-radius: 0 !important; }
 
-  /* ── Button ── */
+  /* ── Button: stamp ── */
   .stButton > button {
-    background: #cc785c !important;
-    color: #ffffff !important;
-    border: 1px solid #cc785c !important;
+    background: transparent !important;
+    color: #1a1a16 !important;
+    border: 2px solid #1a1a16 !important;
     border-radius: 0 !important;
-    padding: 0.65rem 1.6rem !important;
-    font-family: 'Space Grotesk', sans-serif !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.1em !important;
+    padding: 0.55rem 1.4rem !important;
+    font-family: 'Courier Prime', monospace !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
     text-transform: uppercase !important;
-    width: 100% !important;
-    transition: background 0.15s !important;
+    width: auto !important;
+    margin-top: 1.6rem !important;
     cursor: pointer !important;
+    transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease !important;
   }
   .stButton > button:hover {
-    background: #b8674d !important;
-    border-color: #b8674d !important;
+    background: #1a1a16 !important;
+    color: #f7f5ef !important;
+    transform: rotate(-2deg) !important;
   }
-  .stButton > button:active {
-    background: #a35840 !important;
-  }
+  .stButton > button:active { transform: rotate(-2deg) translateY(1px) !important; }
 
-  /* ── Status panel ── */
-  .status-panel {
-    background: #ffffff;
-    border: 1px solid #ddd6cf;
-    border-left: 3px solid #cc785c;
-    padding: 1.2rem 1.4rem;
-    margin-bottom: 1.6rem;
-  }
-  .status-title {
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
+  /* ── Status — redaction log ── */
+  .log-wrap { margin: 2.4rem 0 2.6rem; }
+  .log-head {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #7a6a60;
+    color: #9b9890;
     margin-bottom: 1rem;
   }
   .step-row {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 5px 0;
-    border-bottom: 1px solid #ede8e4;
-    font-size: 0.85rem;
+    align-items: baseline;
+    gap: 14px;
+    font-size: 0.88rem;
+    padding: 6px 0;
   }
-  .step-row:last-child { border-bottom: none; }
-  .step-row.done   { color: #cc785c !important; }
-  .step-row.active { color: #1a1410 !important; }
-  .step-row.idle   { color: #b5a89e !important; }
-  .step-indicator {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    width: 20px;
-    text-align: center;
-    flex-shrink: 0;
+  .step-idx { width: 18px; flex-shrink: 0; color: #c2bfb2; }
+  .step-row.cleared .step-idx { color: #b3241c; }
+  .redact {
+    padding: 1px 4px;
+    background: #15140f;
+    color: transparent;
+    transition: background-color 0.5s ease, color 0.5s ease;
+  }
+  .step-row.active .redact {
+    background: linear-gradient(100deg, #15140f 0%, #4c4a42 45%, #15140f 90%);
+    background-size: 240% 100%;
+    animation: scan 1.3s linear infinite;
+    color: transparent;
+  }
+  .step-row.cleared .redact { background: transparent; color: #1a1a16; padding: 1px 0; }
+  @keyframes scan { 0% { background-position: 240% 0; } 100% { background-position: -40% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .step-row.active .redact { animation: none; background: #15140f; }
+  }
+  .cleared-mark {
+    color: #b3241c;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-left: 8px;
   }
 
-  /* ── Report header card ── */
-  .report-wrap {
-    border: 1px solid #ddd6cf;
-    border-top: 3px solid #cc785c;
-    margin-top: 1rem;
-    background: #ffffff;
-  }
-  .report-header {
-    padding: 0.8rem 1.4rem;
-    border-bottom: 1px solid #ddd6cf;
+  /* ── Report ── */
+  .report-meta-row {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    justify-content: space-between;
+    border-top: 1.5px solid #1a1a16;
+    padding-top: 1rem;
+    margin-top: 2.8rem;
   }
-  .report-badge {
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
+  .report-meta-text {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #cc785c;
+    color: #9b9890;
   }
-  .report-topic {
-    font-size: 0.82rem;
-    color: #7a6a60;
-    font-family: 'JetBrains Mono', monospace;
+  .report-meta-text b { color: #1a1a16; }
+  .verified-badge {
+    border: 2px solid #b3241c;
+    color: #b3241c;
+    padding: 3px 9px;
+    font-weight: 700;
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transform: rotate(-3deg);
+    flex-shrink: 0;
   }
-
-  /* ── Report body — Streamlit renders markdown into its own divs ── */
-  /* Target the container that sits directly after the report-wrap header */
-  .report-body-container {
-    border: 1px solid #ddd6cf;
-    border-top: none;
-    background: #ffffff;
-    padding: 1.4rem 1.6rem;
-    margin-bottom: 1rem;
+  .report-body { margin-top: 1.4rem; }
+  .report-body p, .report-body li {
+    color: #2b2a22 !important;
+    font-size: 0.92rem !important;
+    line-height: 1.8 !important;
   }
-  .report-body-container p,
-  .report-body-container li {
-    color: #2e2520 !important;
-    font-size: 0.94rem !important;
-    line-height: 1.65 !important;
-    margin-bottom: 0.25rem !important;
-  }
-  .report-body-container h1,
-  .report-body-container h2,
-  .report-body-container h3 {
-    color: #1a1410 !important;
-    font-family: 'Space Grotesk', sans-serif !important;
+  .report-body h1, .report-body h2, .report-body h3 {
+    color: #1a1a16 !important;
+    font-family: 'Courier Prime', monospace !important;
     font-weight: 700 !important;
-    margin-top: 1rem !important;
-    margin-bottom: 0.3rem !important;
-    line-height: 1.2 !important;
+    margin-top: 1.5rem !important;
+    margin-bottom: 0.4rem !important;
     border: none !important;
     background: transparent !important;
   }
-  .report-body-container h1 { font-size: 1.2rem !important; }
-  .report-body-container h2 { font-size: 1.05rem !important; }
-  .report-body-container h3 { font-size: 0.96rem !important; }
-  .report-body-container strong { color: #1a1410 !important; font-weight: 700 !important; }
-  .report-body-container ul,
-  .report-body-container ol {
-    padding-left: 1.4rem !important;
-    margin: 0.2rem 0 0.5rem !important;
-  }
-  .report-body-container a { color: #cc785c !important; text-decoration: underline !important; }
-  .report-body-container hr {
-    border: none !important;
-    border-top: 1px solid #ddd6cf !important;
-    margin: 0.8rem 0 !important;
-  }
-  /* Ensure no dark background bleeds in */
-  .report-body-container,
-  .report-body-container * {
-    background-color: transparent !important;
-  }
-  .report-body-container .stMarkdown,
-  .report-body-container [data-testid="stMarkdownContainer"] {
-    color: #2e2520 !important;
-  }
+  .report-body h1 { font-size: 1.05rem !important; }
+  .report-body h2 { font-size: 0.96rem !important; }
+  .report-body h3 { font-size: 0.9rem !important; text-transform: uppercase; letter-spacing: 0.05em; }
+  .report-body strong { color: #1a1a16 !important; }
+  .report-body a { color: #b3241c !important; text-decoration: underline !important; }
+  .report-body hr { border: none !important; border-top: 1px solid #ddd9cc !important; margin: 1rem 0 !important; }
+  .report-body, .report-body * { background-color: transparent !important; }
 
-  /* ── Error block ── */
-  .error-block {
-    background: #fff5f5;
-    border: 1px solid #e8c0c0;
-    border-left: 3px solid #cc4444;
-    padding: 0.9rem 1.2rem;
-    color: #8b2020 !important;
-    font-size: 0.88rem;
-    font-family: 'JetBrains Mono', monospace;
-    margin-top: 1rem;
+  /* ── Error ── */
+  .error-line {
+    font-size: 0.86rem;
+    color: #b3241c !important;
+    border-left: 2px solid #b3241c;
+    padding-left: 0.7rem;
+    margin-top: 1.5rem;
   }
+  .error-line::before { content: 'UNCLEARED — '; font-weight: 700; }
 
   /* ── Expanders ── */
   [data-testid="stExpander"] {
-    border: 1px solid #ddd6cf !important;
-    border-radius: 0 !important;
-    background: #fdf1f1 !important;
-    margin-top: 0.6rem !important;
+    border: none !important;
+    border-top: 1px solid #ddd9cc !important;
+    background: transparent !important;
+    margin-top: 1.3rem !important;
   }
   [data-testid="stExpander"] summary {
-    background: #fdf1f1 !important;
-    color: #1a1410 !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
-    padding: 0.65rem 1rem !important;
+    background: transparent !important;
+    color: #1a1a16 !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    padding: 0.75rem 0 !important;
   }
   [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
-    background: #ffffff !important;
-    border-top: 1px solid #ddd6cf !important;
-    padding: 0.8rem 1rem !important;
-    color: #1a1410 !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0.4rem 0 0.9rem !important;
+    color: #1a1a16 !important;
   }
   [data-testid="stExpander"] [data-testid="stExpanderDetails"] p,
   [data-testid="stExpander"] [data-testid="stExpanderDetails"] li,
   [data-testid="stExpander"] [data-testid="stExpanderDetails"] a,
   [data-testid="stExpander"] [data-testid="stExpanderDetails"] code {
-    color: #1a1410 !important;
+    color: #2b2a22 !important;
     background: transparent !important;
+    font-size: 0.85rem !important;
   }
-  /* st.code inside expanders */
-  [data-testid="stExpander"] pre,
-  [data-testid="stExpander"] code {
-    background: #f4ede8 !important;
-    color: #2e2520 !important;
-    border: 1px solid #ddd6cf !important;
-    padding: 0.4rem 0.7rem !important;
-  }
-
-  /* ── Divider ── */
-  hr {
+  [data-testid="stExpander"] [data-testid="stExpanderDetails"] a { color: #b3241c !important; }
+  [data-testid="stExpander"] pre, [data-testid="stExpander"] code {
+    background: transparent !important;
+    color: #1a1a16 !important;
     border: none !important;
-    border-top: 1px solid #ddd6cf !important;
-    margin: 2rem 0 1rem !important;
+    border-bottom: 1px solid #ddd9cc !important;
+    padding: 0.3rem 0 !important;
   }
 
-  /* ── Hide Streamlit chrome ── */
+  hr { border: none !important; border-top: 1px solid #ddd9cc !important; margin: 1.6rem 0 !important; }
   #MainMenu, footer, header { visibility: hidden; }
 </style>
 """, unsafe_allow_html=True)
@@ -357,47 +282,33 @@ st.markdown("""
 # ─────────────────────────────────────────────
 
 st.markdown("""
-<div class="site-header">
-  <span class="site-wordmark">Autonomous Research Agent</span>
-  <div class="site-title">Research. Verified.</div>
-  <div class="pipeline-strip">
-    <div class="pipe-step">01 &colon; Plan</div>
-    <div class="pipe-step">02 &colon; Search</div>
-    <div class="pipe-step">03 &colon; Read</div>
-    <div class="pipe-step">04 &colon; Synthesise</div>
-    <div class="pipe-step">05 &colon; Review</div>
-  </div>
-</div>
-<div class="section-label">Research Query</div>
+<div class="request-stamp">Research Request</div>
+<div class="headline">Ask something. It goes and finds out — then checks its own work.</div>
+<div class="subline">Five passes — <b>plan, search, read, synthesise, review</b> —
+each one redacted until it clears the last.</div>
 """, unsafe_allow_html=True)
 
-# ─────────────────────────────────────────────
-# Input row
-# ─────────────────────────────────────────────
+st.markdown('<span class="field-label">Topic</span>', unsafe_allow_html=True)
 
-col_input, col_btn = st.columns([5, 1])
+topic = st.text_input(
+    "Topic",
+    placeholder="e.g. How is AI being used in Pakistani universities?",
+    label_visibility="collapsed",
+    key="topic_input",
+)
 
-with col_input:
-    topic = st.text_input(
-        "Topic",
-        placeholder="e.g. How is AI being used in Pakistani universities?",
-        label_visibility="collapsed",
-        key="topic_input",
-    )
-
-with col_btn:
-    run = st.button("Run Agent", key="run_btn")
+run = st.button("File Request", key="run_btn")
 
 # ─────────────────────────────────────────────
 # Pipeline step definitions
 # ─────────────────────────────────────────────
 
 STEPS = [
-    ("plan",       "Plan",       "Generating search queries"),
-    ("search",     "Search",     "Querying Tavily"),
-    ("read",       "Read",       "Extracting article text"),
-    ("synthesise", "Synthesise", "Drafting report"),
-    ("review",     "Review",     "Fact-checking and finalizing"),
+    ("plan",       "Plan",       "generating search queries"),
+    ("search",     "Search",     "querying Tavily"),
+    ("read",       "Read",       "extracting article text"),
+    ("synthesise", "Synthesise", "drafting report"),
+    ("review",     "Review",     "fact-checking and finalising"),
 ]
 
 # ─────────────────────────────────────────────
@@ -407,7 +318,7 @@ STEPS = [
 if run:
     if not topic.strip():
         st.markdown(
-            '<div class="error-block">ERROR — No query provided. Enter a research topic above.</div>',
+            '<div class="error-line">No query provided — type a topic above.</div>',
             unsafe_allow_html=True,
         )
     else:
@@ -417,20 +328,23 @@ if run:
             rows_html = ""
             for i, (_, short, desc) in enumerate(STEPS):
                 if done or i < current_idx:
-                    cls = "done";   ind = "+"
+                    cls = "cleared"
+                    mark = '<span class="cleared-mark">cleared</span>'
                 elif i == current_idx:
-                    cls = "active"; ind = ">"
+                    cls = "active"
+                    mark = ""
                 else:
-                    cls = "idle";   ind = "-"
+                    cls = "idle"
+                    mark = ""
                 rows_html += (
                     f'<div class="step-row {cls}">'
-                    f'<span class="step-indicator">{ind}</span>'
-                    f'<span><strong>{short}</strong> &colon; {desc}</span>'
+                    f'<span class="step-idx">{i+1:02d}</span>'
+                    f'<span><span class="redact">{short} — {desc}</span>{mark}</span>'
                     f'</div>'
                 )
             status_placeholder.markdown(f"""
-<div class="status-panel">
-  <div class="status-title">Pipeline Progress</div>
+<div class="log-wrap">
+  <div class="log-head">Processing log</div>
   {rows_html}
 </div>
 """, unsafe_allow_html=True)
@@ -455,24 +369,17 @@ if run:
 
             final_result = run_agent(topic.strip())
 
-            # Report header (HTML card top bar)
             result_placeholder.markdown(f"""
-<div class="report-wrap">
-  <div class="report-header">
-    <span class="report-badge">Final Report</span>
-    <span class="report-topic">{topic.strip()}</span>
-  </div>
+<div class="report-meta-row">
+  <span class="report-meta-text">Final report — <b>{topic.strip()}</b></span>
+  <span class="verified-badge">Verified</span>
 </div>
 """, unsafe_allow_html=True)
 
-            # Report body — rendered via st.markdown inside a styled container div
-            # The container div is opened as HTML, content goes through Streamlit's
-            # markdown renderer (handles **bold**, ## headings, - lists), then closed.
-            st.markdown('<div class="report-body-container">', unsafe_allow_html=True)
+            st.markdown('<div class="report-body">', unsafe_allow_html=True)
             st.markdown(final_result["final_report"])
             st.markdown('</div>', unsafe_allow_html=True)
 
-            # Expandable extras
             with st.expander("Sources and URLs", expanded=False):
                 for item in final_result.get("search_results", []):
                     st.markdown(f"- [{item['title']}]({item['url']})")
@@ -484,6 +391,6 @@ if run:
         except Exception as e:
             render_status(0, done=False)
             st.markdown(
-                f'<div class="error-block">ERROR — {str(e)}</div>',
+                f'<div class="error-line">{str(e)}</div>',
                 unsafe_allow_html=True,
             )
