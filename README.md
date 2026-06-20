@@ -2,345 +2,441 @@
 
 # 🔬 Autonomous Research Agent
 
-### *Intelligent multi-step research powered by LangGraph + Groq + Tavily*
+### Intelligent Multi-Step Research Powered by LangGraph, Groq & Tavily
 
-<br/>
-
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.35%2B-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io)
-[![LangGraph](https://img.shields.io/badge/LangGraph-0.2%2B-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://langchain-ai.github.io/langgraph/)
-[![Groq](https://img.shields.io/badge/Groq-LLaMA_3.3_70B-F55036?style=for-the-badge&logo=groq&logoColor=white)](https://groq.com)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io)
+[![LangGraph](https://img.shields.io/badge/LangGraph-Agent-1C3C3C?style=for-the-badge)](https://langchain-ai.github.io/langgraph/)
+[![Groq](https://img.shields.io/badge/Groq-Llama_3.3_70B-F55036?style=for-the-badge)](https://groq.com)
 [![Tavily](https://img.shields.io/badge/Tavily-Search_API-0EA5E9?style=for-the-badge)](https://tavily.com)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
-[![Deploy](https://img.shields.io/badge/Deploy%20on-Streamlit%20Cloud-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://share.streamlit.io)
 
-<br/>
+### 🚀 Live Demo
 
-> **Give it a topic. It plans, searches, reads, synthesises, and fact-checks — completely autonomously.**
+**👉 https://your-streamlit-app.streamlit.app**
 
-<br/>
+### 📂 Repository
 
-![Demo Banner](https://img.shields.io/badge/🚀_Live_Demo-Click_to_Try-cc785c?style=for-the-badge)
+**👉 https://github.com/Itsmahnor/Research-Agent**
+
+---
+
+### Research. Analyze. Verify.
+
+Give the agent a topic and it will autonomously:
+
+✅ Plan a research strategy
+
+✅ Generate search queries
+
+✅ Search the web in real-time
+
+✅ Read and analyze sources
+
+✅ Produce a structured report
+
+✅ Fact-check findings
+
+✅ Deliver source-backed results
 
 </div>
 
 ---
 
-## 📖 Table of Contents
+# 📖 Table of Contents
 
-- [✨ Overview](#-overview)
-- [🏗️ Architecture](#️-architecture)
-- [🔁 Pipeline Flow](#-pipeline-flow)
-- [⚙️ Tech Stack](#️-tech-stack)
-- [📁 Project Structure](#-project-structure)
-- [🚀 Quick Start (Local)](#-quick-start-local)
-- [☁️ Deploy to Streamlit Cloud](#️-deploy-to-streamlit-cloud)
-- [🔐 Environment Variables](#-environment-variables)
-- [🖥️ UI Walkthrough](#️-ui-walkthrough)
-- [📦 Dependencies](#-dependencies)
-- [🤝 Contributing](#-contributing)
-
----
-
-## ✨ Overview
-
-The **Autonomous Research Agent** is a production-ready AI pipeline that performs **end-to-end research** on any topic you give it. Instead of a single LLM call, it orchestrates a **5-node graph** — each node specialising in one step of the research process — to deliver a verified, source-backed report.
-
-| 💡 Feature | 📝 Description |
-|---|---|
-| 🧠 **Smart Planning** | Breaks your topic into 3 targeted search queries |
-| 🔍 **Real-time Search** | Queries the live web via Tavily Search API |
-| 📄 **Deep Reading** | Extracts full article text from top URLs |
-| ✍️ **AI Synthesis** | Writes a structured report with key findings |
-| ✅ **Fact Checking** | Reviews and removes unsupported claims |
-| 🎨 **Beautiful UI** | Warm, minimalist Streamlit frontend |
-| 📡 **Streaming Progress** | Live pipeline step indicators as it runs |
+- Overview
+- Features
+- Architecture
+- Pipeline Workflow
+- Tech Stack
+- Project Structure
+- Installation
+- Environment Variables
+- Running Locally
+- Deployment
+- Example Workflow
+- Future Improvements
+- Contributing
+- Author
 
 ---
 
-## 🏗️ Architecture
+# ✨ Overview
 
+The **Autonomous Research Agent** is an AI-powered research system that performs end-to-end research using a multi-agent workflow built with **LangGraph**.
+
+Unlike a traditional chatbot that answers immediately, this agent follows a structured research pipeline:
+
+1. Plans a research strategy
+2. Creates focused search queries
+3. Searches the web using Tavily
+4. Extracts content from reliable sources
+5. Synthesizes findings into a report
+6. Reviews and fact-checks the final output
+
+The result is a more reliable, transparent, and source-backed research experience.
+
+---
+
+# 🚀 Key Features
+
+## 🧠 Autonomous Planning
+
+Breaks a broad topic into focused search queries.
+
+## 🔍 Real-Time Web Search
+
+Uses Tavily Search API for up-to-date information.
+
+## 📄 Source Extraction
+
+Reads and extracts information from multiple web pages.
+
+## ✍️ AI Report Generation
+
+Creates structured reports with findings and insights.
+
+## ✅ Fact Verification
+
+Reviews generated content against source material.
+
+## ⚡ Ultra-Fast Inference
+
+Powered by Groq's Llama 3.3 70B model.
+
+## 📊 Live Progress Tracking
+
+Displays each research stage while processing.
+
+## 🎨 Interactive UI
+
+Clean and responsive Streamlit interface.
+
+---
+
+# 🏗️ System Architecture
+
+```text
+                    ┌───────────────┐
+                    │     USER      │
+                    └───────┬───────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │  STREAMLIT UI │
+                    └───────┬───────┘
+                            │
+                            ▼
+                 ┌─────────────────────┐
+                 │ LANGGRAPH WORKFLOW  │
+                 └─────────┬───────────┘
+                           │
+         ┌─────────────────┼─────────────────┐
+         ▼                 ▼                 ▼
+
+     PLAN NODE       SEARCH NODE       READ NODE
+
+         ▼                 ▼                 ▼
+
+     SYNTHESIZE NODE ─────► REVIEW NODE
+
+                           ▼
+
+                    FINAL REPORT
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    RESEARCH AGENT SYSTEM                        │
-│                                                                 │
-│   ┌──────────┐    ┌──────────┐    ┌──────────┐                │
-│   │  User    │───▶│ Streamlit│───▶│  Agent   │                │
-│   │  Input   │    │ Frontend │    │  Graph   │                │
-│   └──────────┘    └──────────┘    └────┬─────┘                │
-│                                        │                        │
-│              ┌─────────────────────────▼──────────────────┐    │
-│              │            LangGraph StateGraph             │    │
-│              │                                             │    │
-│              │  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────────┐ │    │
-│              │  │ Plan │▶│Search│▶│ Read │▶│Synthesise│ │    │
-│              │  └──────┘ └──────┘ └──────┘ └────┬─────┘ │    │
-│              │                                   │        │    │
-│              │                            ┌──────▼──────┐ │    │
-│              │                            │   Review    │ │    │
-│              │                            └──────┬──────┘ │    │
-│              └───────────────────────────────────┼────────┘    │
-│                                                  │              │
-│                                         ┌────────▼────────┐    │
-│                                         │  Final Report   │    │
-│                                         └─────────────────┘    │
-└─────────────────────────────────────────────────────────────────┘
-```
 
 ---
 
-## 🔁 Pipeline Flow
-
-Each research run passes through **5 sequential nodes**, all wired into a LangGraph `StateGraph`:
+# 🔄 Pipeline Workflow
 
 ```mermaid
 flowchart LR
-    START([🟢 START]) --> P
 
-    P["📋 01 · PLAN\nGenerates 3 search\nqueries from topic"]
-    S["🔍 02 · SEARCH\nQueries Tavily API\nfor each query"]
-    R["📄 03 · READ\nExtracts full text\nfrom top 4 URLs"]
-    SY["✍️ 04 · SYNTHESISE\nDrafts structured\nreport with findings"]
-    RV["✅ 05 · REVIEW\nFact-checks and adds\nsource citations"]
+START([Start])
 
-    P --> S --> R --> SY --> RV --> END([🏁 END])
+PLAN[Generate Search Queries]
 
-    style START fill:#22C55E,color:#fff
-    style END fill:#cc785c,color:#fff
-    style P fill:#3B82F6,color:#fff
-    style S fill:#8B5CF6,color:#fff
-    style R fill:#F59E0B,color:#fff
-    style SY fill:#EC4899,color:#fff
-    style RV fill:#14B8A6,color:#fff
-```
+SEARCH[Search Web]
 
-### Node Breakdown
+READ[Extract Articles]
 
-| # | Node | Model/Tool | Input | Output |
-|---|------|-----------|-------|--------|
-| 01 | 📋 **Plan** | `LLaMA 3.3-70B` | `topic` | `search_queries: List[str]` |
-| 02 | 🔍 **Search** | `Tavily Search` | `search_queries` | `search_results: List[Dict]` |
-| 03 | 📄 **Read** | `Tavily Extract` | `search_results` (top 4 URLs) | `full_text: str` |
-| 04 | ✍️ **Synthesise** | `LLaMA 3.3-70B` | `topic` + `full_text` | `report: str` |
-| 05 | ✅ **Review** | `LLaMA 3.3-70B` | `full_text` + `report` | `final_report: str` |
+SYNTHESIZE[Generate Report]
 
----
+REVIEW[Fact Check]
 
-## ⚙️ Tech Stack
+END([Final Report])
 
-<div align="center">
-
-| Layer | Technology | Role |
-|---|---|---|
-| 🖼️ **Frontend** | [Streamlit](https://streamlit.io) | Interactive web UI with live pipeline status |
-| 🧠 **Orchestration** | [LangGraph](https://langchain-ai.github.io/langgraph/) | Multi-node stateful agent graph |
-| 🤖 **LLM** | [Groq](https://groq.com) · LLaMA 3.3-70B | Ultra-fast inference for planning, synthesis, review |
-| 🔍 **Search** | [Tavily](https://tavily.com) | Real-time web search + full-text extraction |
-| 🔗 **Prompting** | [LangChain Core](https://python.langchain.com) | Prompt templates + output parsers |
-| 📦 **Config** | [python-dotenv](https://pypi.org/project/python-dotenv/) | Local `.env` secret management |
-
-</div>
-
----
-
-## 📁 Project Structure
-
-```
-research-agent-proj-v1/
-│
-├── 🤖 agent.py              # Core agent — LangGraph graph, 5 nodes, run_agent()
-├── 🖥️ frontend.py           # Streamlit UI — input, live progress, report display
-├── 📋 requirements.txt      # All Python dependencies
-│
-├── 🔐 .env                  # LOCAL ONLY — API keys (never committed)
-├── 🚫 .gitignore            # Hides .env, venv, __pycache__
-│
-└── 📁 .streamlit/
-    └── 🔑 secrets.toml      # LOCAL ONLY — Streamlit secrets (gitignored)
+START --> PLAN
+PLAN --> SEARCH
+SEARCH --> READ
+READ --> SYNTHESIZE
+SYNTHESIZE --> REVIEW
+REVIEW --> END
 ```
 
 ---
 
-## 🚀 Quick Start (Local)
+# ⚙️ Tech Stack
 
-### 1️⃣ Clone the Repository
+| Layer | Technology |
+|---------|-------------|
+| Frontend | Streamlit |
+| Agent Workflow | LangGraph |
+| LLM | Groq Llama 3.3 70B |
+| Search Engine | Tavily Search API |
+| Prompt Management | LangChain Core |
+| Environment Management | Python Dotenv |
+
+---
+
+# 📂 Project Structure
+
+```text
+research-agent/
+│
+├── agent.py
+├── frontend.py
+├── requirements.txt
+│
+├── .env
+├── .gitignore
+│
+└── .streamlit/
+    └── secrets.toml
+```
+
+### File Descriptions
+
+| File | Purpose |
+|--------|----------|
+| agent.py | LangGraph workflow and agent logic |
+| frontend.py | Streamlit user interface |
+| requirements.txt | Project dependencies |
+| .env | Local environment variables |
+| secrets.toml | Streamlit Cloud secrets |
+
+---
+
+# 🛠️ Installation
+
+## Clone Repository
 
 ```bash
-git clone https://github.com/mr-ahtashamulhaq/research-agent-proj-v1.git
-cd research-agent-proj-v1
+git clone https://github.com/Itsmahnor/Research-Agent.git
+
+cd Research-Agent
 ```
 
-### 2️⃣ Create & Activate Virtual Environment
+---
+
+## Create Virtual Environment
+
+### Windows
 
 ```bash
-# Windows
 python -m venv venv
+
 venv\Scripts\activate
+```
 
-# macOS / Linux
+### Mac/Linux
+
+```bash
 python -m venv venv
+
 source venv/bin/activate
 ```
 
-### 3️⃣ Install Dependencies
+---
+
+## Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4️⃣ Set Up Your API Keys
+---
 
-Create a `.env` file in the project root:
+# 🔐 Environment Variables
+
+Create a `.env` file:
 
 ```env
-GROQ_API_KEY=your_groq_api_key_here
-TAVILY_API_KEY=your_tavily_api_key_here
+GROQ_API_KEY=your_groq_api_key
+
+TAVILY_API_KEY=your_tavily_api_key
 ```
 
-> 🔑 Get your keys from:
-> - **Groq**: [console.groq.com](https://console.groq.com) — Free tier, blazing fast
-> - **Tavily**: [tavily.com](https://tavily.com) — Free tier, 1000 searches/month
+## Get API Keys
 
-### 5️⃣ Run the App
+### Groq
+
+https://console.groq.com
+
+### Tavily
+
+https://app.tavily.com
+
+---
+
+# ▶️ Running Locally
+
+Launch the application:
 
 ```bash
 streamlit run frontend.py
 ```
 
-🎉 Open your browser at **http://localhost:8501** and start researching!
+Open:
+
+```text
+http://localhost:8501
+```
 
 ---
 
-## ☁️ Deploy to Streamlit Cloud
+# ☁️ Deployment
 
-> **Streamlit Cloud** is the best free hosting for this app — zero config, automatic deploys on every Git push.
+This project is optimized for deployment on Streamlit Cloud.
 
-### Step-by-Step Deployment
+## Steps
 
+1. Push code to GitHub
+
+2. Login to Streamlit Cloud
+
+3. Create New App
+
+4. Select repository
+
+5. Set:
+
+```text
+Main File:
+frontend.py
 ```
-1. Push your code to GitHub (already done ✅)
-        ↓
-2. Go to share.streamlit.io → Sign in with GitHub
-        ↓
-3. Click "New app"
-        ↓
-4. Select repo: mr-ahtashamulhaq/research-agent-proj-v1
-   Main file path: frontend.py
-        ↓
-5. Click "Advanced settings" → Add secrets (see below)
-        ↓
-6. Click "Deploy!" 🚀
-```
 
-### Streamlit Cloud Secrets
-
-Paste this into **Settings → Secrets** in the Streamlit Cloud dashboard:
+6. Add Secrets
 
 ```toml
-GROQ_API_KEY = "your_groq_api_key_here"
-TAVILY_API_KEY = "your_tavily_api_key_here"
+GROQ_API_KEY="your_key"
+
+TAVILY_API_KEY="your_key"
 ```
 
-> ⚠️ **Never paste secrets in a public repo!** Always use the Streamlit dashboard secrets panel.
+7. Deploy 🚀
 
 ---
 
-## 🔐 Environment Variables
+# 📊 Example Workflow
 
-| Variable | Required | Where to Get |
-|---|---|---|
-| `GROQ_API_KEY` | ✅ Yes | [console.groq.com](https://console.groq.com) |
-| `TAVILY_API_KEY` | ✅ Yes | [app.tavily.com](https://app.tavily.com) |
+### User Query
 
-### How secrets are loaded (priority order):
-
-```
-1. 🌐 Streamlit Cloud   →  st.secrets["KEY"]        (production)
-2. 📄 .env file          →  python-dotenv load_dotenv() (local dev)
-3. 💻 System env vars    →  os.environ["KEY"]         (fallback)
+```text
+Impact of Artificial Intelligence on Healthcare
 ```
 
----
+### Agent Actions
 
-## 🖥️ UI Walkthrough
+```text
+1. Generate research plan
 
+2. Create search queries
+
+3. Search the web
+
+4. Read top sources
+
+5. Generate report
+
+6. Verify claims
 ```
-┌─────────────────────────────────────────────────────────┐
-│  AUTONOMOUS RESEARCH AGENT                              │
-│  Research. Verified.                                    │
-│  [01:Plan] [02:Search] [03:Read] [04:Synthesise] [05:Review] │
-├─────────────────────────────────────────────────────────┤
-│  Research Query                                         │
-│  ┌─────────────────────────────────────┐ ┌───────────┐ │
-│  │ e.g. How is AI used in Pakistan...  │ │ RUN AGENT │ │
-│  └─────────────────────────────────────┘ └───────────┘ │
-├─────────────────────────────────────────────────────────┤
-│  PIPELINE PROGRESS                                      │
-│  + Plan      : Generating search queries                │
-│  + Search    : Querying Tavily                          │
-│  > Read      : Extracting article text  ← (live!)      │
-│  - Synthesise: Drafting report                          │
-│  - Review    : Fact-checking and finalizing             │
-├─────────────────────────────────────────────────────────┤
-│  FINAL REPORT  │  your topic here                       │
-│─────────────────────────────────────────────────────────│
-│                                                         │
-│  ## Introduction                                        │
-│  ...                                                    │
-│  ## Key Findings                                        │
-│  1. ...                                                 │
-│  ## Conclusion                                          │
-│  ...                                                    │
-│  ## Sources                                             │
-│  - [Article Title](url)                                 │
-│                                                         │
-│  ▼ Sources and URLs                                     │
-│  ▼ Search Queries Generated                             │
-└─────────────────────────────────────────────────────────┘
+
+### Final Output
+
+```text
+Structured research report
+
+Key findings
+
+Conclusion
+
+References
 ```
 
 ---
 
-## 📦 Dependencies
+# 🔮 Future Improvements
 
-```txt
-langgraph>=0.2.0          # Agent graph orchestration
-langchain-groq>=0.1.0     # Groq LLM integration
-langchain-core>=0.2.0     # Prompt templates, output parsers
-tavily-python>=0.3.0      # Web search + article extraction
-typing_extensions>=4.5.0  # TypedDict support
-streamlit>=1.35.0         # Web frontend
-python-dotenv>=1.0.0      # .env file loading
-```
+- PDF export support
+- Multi-source ranking
+- Citation formatting
+- Research history
+- User authentication
+- Vector database memory
+- Multi-agent collaboration
+- Report download functionality
 
-Install all at once:
+---
+
+# 🤝 Contributing
+
+Contributions are welcome.
+
+1. Fork the repository
+
+2. Create a branch
 
 ```bash
-pip install -r requirements.txt
+git checkout -b feature/new-feature
 ```
+
+3. Commit changes
+
+```bash
+git commit -m "Add new feature"
+```
+
+4. Push branch
+
+```bash
+git push origin feature/new-feature
+```
+
+5. Open Pull Request
 
 ---
 
-## 🤝 Contributing
+# 👨‍💻 Author
 
-Contributions, ideas, and improvements are very welcome!
+### Mahnoor Sarfraz
 
-```
-1. 🍴 Fork the repository
-2. 🌿 Create a feature branch  →  git checkout -b feature/amazing-feature
-3. 💾 Commit your changes      →  git commit -m "feat: add amazing feature"
-4. 📤 Push to the branch       →  git push origin feature/amazing-feature
-5. 🔁 Open a Pull Request
-```
+GitHub:
+https://github.com/Itsmahnor
+
+LinkedIn:
+Add Your LinkedIn Profile
+
+Portfolio:
+Add Your Portfolio Link
+
+---
+
+# ⭐ Support
+
+If you found this project useful:
+
+⭐ Star the repository
+
+🍴 Fork the project
+
+📢 Share it with others
 
 ---
 
 <div align="center">
 
-### 🌟 If this project helped you, give it a star!
-
-Made with ❤️ using **LangGraph**, **Groq**, **Tavily** & **Streamlit**
-
-[![GitHub stars](https://img.shields.io/github/stars/mr-ahtashamulhaq/research-agent-proj-v1?style=social)](https://github.com/mr-ahtashamulhaq/research-agent-proj-v1)
+### Built with  LangGraph, Groq, Tavily & Streamlit
 
 </div>
